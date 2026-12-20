@@ -1,0 +1,22 @@
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Temporary / generated
+*.log
+*.tmp
+*.bak
+*.cache
+/build/
+/dist/
+/mapping/builds/
+/mapping/**/intermediate/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+config.local.lua
+secrets/
