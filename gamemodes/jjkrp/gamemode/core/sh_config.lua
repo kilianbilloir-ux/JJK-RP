@@ -6,6 +6,16 @@ JJKRP.Config = JJKRP.Config or {}
 local defaults = {
 	Debug    = false,   -- active les logs de niveau DEBUG
 	LogLevel = 2,       -- 1 = DEBUG, 2 = INFO, 3 = WARN, 4 = ERROR
+	DefaultPlayerModel = "models/player/group01/male_02.mdl",
+	AllowedPlayerModels = {
+		"models/player/group01/male_01.mdl",
+		"models/player/group01/male_02.mdl",
+		"models/player/group01/male_03.mdl",
+		"models/player/group01/female_01.mdl",
+		"models/player/group01/female_02.mdl",
+		"models/player/group01/female_03.mdl",
+	},
+	SpawnClasses = { "info_player_start", "info_player_deathmatch", "info_player_combine", "info_player_rebel" },
 }
 
 local values = {}

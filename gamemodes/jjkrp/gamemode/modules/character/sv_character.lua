@@ -15,6 +15,9 @@ local function Apply(ply, row)
 	}
 	ply:SetNW2String("jjkrp_char_name", row.name)
 	ply:SetNW2String("jjkrp_char_desc", row.description or "")
+	-- La première apparition a lieu avant le chargement asynchrone du personnage.
+	-- Réapparaître après Apply fait passer le joueur par le contrôle de spawn serveur.
+	if ply:Alive() then ply:Spawn() end
 end
 
 -- Charge le perso du joueur ; demande la création s'il n'en a pas.
