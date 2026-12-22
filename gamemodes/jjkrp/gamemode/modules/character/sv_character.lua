@@ -1,6 +1,9 @@
 -- JJK RP : personnage (serveur)
 -- Flux : connexion -> chargement en base -> si aucun perso, le client ouvre le formulaire
 --        -> message "char_create" -> validation -> insertion -> application au joueur.
+--
+-- Événement public : hook "JJKRP_CharacterLoaded" (ply, char), lancé quand le personnage
+-- est appliqué au joueur. Les autres modules s'y branchent pour charger leurs données.
 
 local C = JJKRP.Character
 
@@ -15,6 +18,13 @@ local function Apply(ply, row)
 	}
 	ply:SetNW2String("jjkrp_char_name", row.name)
 	ply:SetNW2String("jjkrp_char_desc", row.description or "")
+
+	-- Protégé : une erreur dans un autre module ne doit pas empêcher le joueur d'apparaître.
+	local ok, err = pcall(hook.Run, "JJKRP_CharacterLoaded", ply, ply.JJKRP_Char)
+	if not ok then
+		JJKRP.Log.Error("character", "erreur dans JJKRP_CharacterLoaded : " .. tostring(err))
+	end
+
 	-- La première apparition a lieu avant le chargement asynchrone du personnage.
 	-- Réapparaître après Apply fait passer le joueur par le contrôle de spawn serveur.
 	if ply:Alive() then ply:Spawn() end

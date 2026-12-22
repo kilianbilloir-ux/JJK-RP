@@ -16,6 +16,11 @@ local defaults = {
 		"models/player/group01/female_03.mdl",
 	},
 	SpawnClasses = { "info_player_start", "info_player_deathmatch", "info_player_combine", "info_player_rebel" },
+
+	-- Énergie occulte
+	EnergyRegenPerSecond = 2,  -- points regagnés par seconde
+	EnergyRegenDelay     = 3,  -- secondes sans régénération après une dépense
+	EnergySaveInterval   = 60, -- sauvegarde automatique (secondes)
 }
 
 local values = {}

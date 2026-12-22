@@ -24,6 +24,12 @@ JJKRP.DB.Migrations = {
 			)
 		]]))
 	end,
+
+	-- v3 : énergie occulte (réserve actuelle et maximum) par personnage
+	[3] = function()
+		assert(JJKRP.DB.Query("ALTER TABLE jjkrp_characters ADD COLUMN energy INTEGER NOT NULL DEFAULT 100"))
+		assert(JJKRP.DB.Query("ALTER TABLE jjkrp_characters ADD COLUMN energy_max INTEGER NOT NULL DEFAULT 100"))
+	end,
 }
 
 local function CurrentVersion()
