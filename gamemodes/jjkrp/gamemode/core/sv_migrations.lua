@@ -10,6 +10,20 @@ JJKRP.DB.Migrations = {
 			)
 		]]))
 	end,
+
+	-- v2 : personnages (un personnage par joueur pour la version minimale)
+	[2] = function()
+		assert(JJKRP.DB.Query([[
+			CREATE TABLE IF NOT EXISTS jjkrp_characters (
+				id          INTEGER PRIMARY KEY AUTOINCREMENT,
+				steamid64   TEXT NOT NULL UNIQUE,
+				name        TEXT NOT NULL UNIQUE COLLATE NOCASE,
+				description TEXT NOT NULL DEFAULT '',
+				created_at  INTEGER NOT NULL,
+				updated_at  INTEGER NOT NULL
+			)
+		]]))
+	end,
 }
 
 local function CurrentVersion()
