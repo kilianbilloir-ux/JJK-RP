@@ -1,26 +1,29 @@
--- JJK RP - configuration partagee
+-- JJK RP : configuration centrale
+-- Les valeurs par défaut sont ici ; les surcharges passent par JJKRP.Config.Set.
 
-JJK.Config = JJK.Config or {}
+JJKRP.Config = JJKRP.Config or {}
 
-JJK.Config.Defaults = {
-	Debug = false,
-	LogLevel = "info", -- debug | info | warn | error
-	MaxCharactersPerPlayer = 3,
-	NetMinInterval = 0.1, -- secondes minimum entre deux messages d'un meme type par joueur
-	AutoSaveInterval = 300, -- secondes
+local defaults = {
+	Debug    = false,   -- active les logs de niveau DEBUG
+	LogLevel = 2,       -- 1 = DEBUG, 2 = INFO, 3 = WARN, 4 = ERROR
 }
 
-function JJK.Config.Get(key)
-	local v = JJK.Config.Overrides and JJK.Config.Overrides[key]
-	if v ~= nil then return v end
-	return JJK.Config.Defaults[key]
+local values = {}
+
+function JJKRP.Config.Get(key)
+	if values[key] ~= nil then return values[key] end
+	return defaults[key]
 end
 
-JJK.Config.Overrides = JJK.Config.Overrides or {}
-
-function JJK.Config.Set(key, value)
-	if JJK.Config.Defaults[key] == nil then
-		error("JJK.Config.Set: cle inconnue " .. tostring(key), 2)
+function JJKRP.Config.Set(key, value)
+	if defaults[key] == nil then
+		ErrorNoHalt("[JJKRP][config] clé inconnue : " .. tostring(key) .. "\n")
+		return false
 	end
-	JJK.Config.Overrides[key] = value
+	if type(value) ~= type(defaults[key]) then
+		ErrorNoHalt("[JJKRP][config] type invalide pour " .. key .. "\n")
+		return false
+	end
+	values[key] = value
+	return true
 end

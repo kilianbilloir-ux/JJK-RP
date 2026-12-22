@@ -2,12 +2,7 @@
 {
 	"base"		"base"
 	"title"		"JJK RP"
-	"maps"		"^jjk_"
-	"category"	"rp"
+	"maps"		""
 	"menusystem"	"1"
-	"workshopid"	""
-
-	"settings"
-	{
-	}
+	"settings"	{}
 }

@@ -1,28 +1,28 @@
--- JJK RP - journalisation
+-- JJK RP : journalisation
 
-JJK.Log = JJK.Log or {}
+JJKRP.Log = JJKRP.Log or {}
 
-local LEVELS = { debug = 1, info = 2, warn = 3, error = 4 }
+local LEVELS = { DEBUG = 1, INFO = 2, WARN = 3, ERROR = 4 }
+local COLORS = {
+	DEBUG = Color(150, 150, 150),
+	INFO  = Color(120, 200, 255),
+	WARN  = Color(255, 200, 80),
+	ERROR = Color(255, 90, 90),
+}
 
-local function threshold()
-	if JJK.Config.Get("Debug") then return LEVELS.debug end
-	return LEVELS[JJK.Config.Get("LogLevel")] or LEVELS.info
-end
+local function Write(level, scope, msg)
+	local min = JJKRP.Config.Get("Debug") and 1 or JJKRP.Config.Get("LogLevel")
+	if LEVELS[level] < min then return end
 
-local function write(level, module, fmt, ...)
-	if LEVELS[level] < threshold() then return end
-	local ok, msg = pcall(string.format, fmt, ...)
-	if not ok then msg = tostring(fmt) end
-	local side = SERVER and "SV" or "CL"
-	local line = string.format("[JJK][%s][%s][%s] %s\n", side, string.upper(level), module, msg)
-	if level == "error" or level == "warn" then
-		MsgC(Color(255, 90, 90), line)
+	local line = string.format("[%s][JJKRP][%s][%s] %s", os.date("%H:%M:%S"), level, tostring(scope), tostring(msg))
+	if level == "ERROR" then
+		ErrorNoHalt(line .. "\n")
 	else
-		MsgC(Color(180, 140, 255), line)
+		MsgC(COLORS[level], line .. "\n")
 	end
 end
 
-function JJK.Log.Debug(module, fmt, ...) write("debug", module, fmt, ...) end
-function JJK.Log.Info(module, fmt, ...) write("info", module, fmt, ...) end
-function JJK.Log.Warn(module, fmt, ...) write("warn", module, fmt, ...) end
-function JJK.Log.Error(module, fmt, ...) write("error", module, fmt, ...) end
+function JJKRP.Log.Debug(scope, msg) Write("DEBUG", scope, msg) end
+function JJKRP.Log.Info(scope, msg)  Write("INFO",  scope, msg) end
+function JJKRP.Log.Warn(scope, msg)  Write("WARN",  scope, msg) end
+function JJKRP.Log.Error(scope, msg) Write("ERROR", scope, msg) end
