@@ -16,16 +16,17 @@ local defaults = {
 		"models/player/group01/female_03.mdl",
 	},
 	SpawnClasses = { "info_player_start", "info_player_deathmatch", "info_player_combine", "info_player_rebel" },
-	-- Ordre de progression : grade inférieur vers grade supérieur.
-	-- Les demi-grades existent à partir du Grade 2.
+	-- Ordre de progression : classe inférieure vers classe supérieure.
+	-- Les semi-classes existent à partir de la Classe 2.
+	-- Les identifiants (id) restent « grade_* » pour ne pas casser les personnages enregistrés.
 	Grades = {
-		{ id = "grade_4", name = "Grade 4", maxHealth = 450, maxEnergy = 600, ordering = 1 },
-		{ id = "grade_3", name = "Grade 3", maxHealth = 600, maxEnergy = 800, ordering = 2 },
-		{ id = "grade_2", name = "Grade 2", maxHealth = 800, maxEnergy = 1100, ordering = 3 },
-		{ id = "grade_2_demi", name = "Grade 2 demi", maxHealth = 925, maxEnergy = 1300, ordering = 4 },
-		{ id = "grade_1", name = "Grade 1", maxHealth = 1050, maxEnergy = 1500, ordering = 5 },
-		{ id = "grade_1_demi", name = "Grade 1 demi", maxHealth = 1225, maxEnergy = 1750, ordering = 6 },
-		{ id = "grade_special", name = "Grade spécial", maxHealth = 1400, maxEnergy = 2000, ordering = 7 },
+		{ id = "grade_4", name = "Classe 4", maxHealth = 450, maxEnergy = 600, ordering = 1 },
+		{ id = "grade_3", name = "Classe 3", maxHealth = 600, maxEnergy = 800, ordering = 2 },
+		{ id = "grade_2", name = "Classe 2", maxHealth = 800, maxEnergy = 1100, ordering = 3 },
+		{ id = "grade_2_demi", name = "Semi classe 2", maxHealth = 925, maxEnergy = 1300, ordering = 4 },
+		{ id = "grade_1", name = "Classe 1", maxHealth = 1050, maxEnergy = 1500, ordering = 5 },
+		{ id = "grade_1_demi", name = "Semi classe 1", maxHealth = 1225, maxEnergy = 1750, ordering = 6 },
+		{ id = "grade_special", name = "Classe spéciale", maxHealth = 1400, maxEnergy = 2000, ordering = 7 },
 	},
 }
 
