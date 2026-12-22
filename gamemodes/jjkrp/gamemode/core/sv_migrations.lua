@@ -58,6 +58,12 @@ JJKRP.DB.Migrations = {
 		assert(JJKRP.DB.Query([[UPDATE jjkrp_characters SET grade = 'grade_4'
 			WHERE grade IS NULL OR grade NOT IN ('grade_4', 'grade_3', 'grade_2', 'grade_1', 'grade_special')]]))
 	end,
+
+	-- v5 : demi-grades (grade_2_demi, grade_1_demi) ; normalise les grades inconnus avec la liste complète.
+	[5] = function()
+		assert(JJKRP.DB.Query([[UPDATE jjkrp_characters SET grade = 'grade_4'
+			WHERE grade IS NULL OR grade NOT IN ('grade_4', 'grade_3', 'grade_2', 'grade_2_demi', 'grade_1', 'grade_1_demi', 'grade_special')]]))
+	end,
 }
 
 local function CurrentVersion()
