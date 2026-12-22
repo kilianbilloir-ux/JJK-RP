@@ -1,26 +1,30 @@
 # Tests étape 5 : grades et capacités
 
-À faire après les tests des phases précédentes. Checklist à exécuter dans Garry's Mod ; aucune étape ci-dessous n'est réputée validée par la simple relecture.
+À exécuter après les tests des phases précédentes. Cette checklist décrit des vérifications à faire dans Garry's Mod ; la relecture du code ne constitue pas une validation en jeu.
 
 ## Préparation
-- Mettre à jour `gamemodes/jjkrp/` sur un serveur de test et démarrer une fois pour appliquer la migration v3.
-- Utiliser un compte superadmin pour la commande de test `jjkrp_grade_set <id joueur> <gradeId>` (ID de joueur visible par `status`).
+- Déployer `gamemodes/jjkrp/` sur un serveur de test et démarrer pour appliquer les migrations jusqu'à v4.
+- Utiliser un compte superadmin. La commande temporaire `jjkrp_grade_set <id joueur> <gradeId>` prend l'identifiant numérique visible avec `status`.
 
 ## Checklist
-1. [ ] Premier lancement : journal `migration v3 appliquée`, puis aux démarrages suivants `schéma à jour (v3)`.
-2. [ ] Créer un personnage neuf : grade 4, santé maximale et courante à 450, énergie 600/600.
-3. [ ] Le HUD personnel affiche `Grade : Grade 4` et l'énergie sous le nom, sans afficher le grade des autres.
-4. [ ] `jjkrp_grade_set <id> grade_3` : santé max/courante appropriée (600) et maximum énergie 800 ; vérifier l'état énergie/regen.
-5. [ ] Tester successivement `grade_2`, `grade_1`, `grade_special` : valeurs attendues 750/1000, 900/1200 et 1100/1500 (santé/énergie max).
-6. [ ] Grade inconnu, cible non valide et commande par un non-superadmin : aucun changement.
-7. [ ] Se déconnecter/reconnecter après changement : grade et maxima sont conservés.
-8. [ ] Réapparition après mort : santé max/courante remise selon le grade.
-9. [ ] Personnage existant avant migration : grade 4 et énergie/max 600, migration appliquée une seule fois.
-10. [ ] Vérifier la console serveur/client : aucune erreur Lua ; confirmer que baisse d'énergie ne peut pas excéder le nouveau maximum après rétrogradation.
+1. [ ] Au premier démarrage, le journal indique `migration v4 appliquée`, puis `schéma à jour (v4)` aux démarrages suivants.
+2. [ ] Créer un personnage : il commence au Grade 4, avec 450 PV maximum/courants et énergie 600/600.
+3. [ ] Le HUD affiche le grade du joueur local près de sa barre d'énergie ; le grade des autres joueurs n'est pas exposé comme une information de HUD.
+4. [ ] `jjkrp_grade_set <id> grade_3` : le grade est appliqué sans délai, PV maximum 600 et énergie maximum 800.
+5. [ ] Vérifier aussi les grades `grade_2`, `grade_1` et `grade_special` (PV/énergie maximum : 800/1100, 1050/1500 et 1400/2000).
+6. [ ] Tester une rétrogradation lorsque la santé ou l'énergie dépasse le nouveau plafond : les réserves sont plafonnées et l'état reste cohérent.
+7. [ ] Un grade inconnu ou un joueur cible invalide ne modifie rien ; la commande par un joueur non-superadmin est refusée.
+8. [ ] Après une déconnexion/reconnexion, le grade est conservé et les maxima correspondent au grade enregistré.
+9. [ ] Après une mort/réapparition, le joueur retrouve la santé maximale associée à son grade.
+10. [ ] Une base antérieure conserve ses personnages ; après migration, un grade absent/inconnu retombe sur Grade 4.
+11. [ ] Vérifier les consoles serveur/client pour l'absence d'erreurs Lua et le bon fonctionnement de la régénération d'énergie.
 
-## Valeurs configurées (éditables dans `core/sh_config.lua`)
-- Grade 4 : 450 PV / 600 énergie
-- Grade 3 : 600 PV / 800 énergie
-- Grade 2 : 750 PV / 1 000 énergie
-- Grade 1 : 900 PV / 1 200 énergie
-- Grade spécial : 1 100 PV / 1 500 énergie
+## Valeurs configurées (modifiables dans `core/sh_config.lua`)
+
+| Grade | Identifiant de test | PV max | Énergie max |
+|---|---|---:|---:|
+| Grade 4 | `grade_4` | 450 | 600 |
+| Grade 3 | `grade_3` | 600 | 800 |
+| Grade 2 | `grade_2` | 800 | 1 100 |
+| Grade 1 | `grade_1` | 1 050 | 1 500 |
+| Grade spécial | `grade_special` | 1 400 | 2 000 |

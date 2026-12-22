@@ -1,4 +1,4 @@
- -- JJK RP : configuration centrale
+-- JJK RP : configuration centrale
 -- Les valeurs par défaut sont ici ; les surcharges passent par JJKRP.Config.Set.
 
 JJKRP.Config = JJKRP.Config or {}
@@ -18,11 +18,11 @@ local defaults = {
 	SpawnClasses = { "info_player_start", "info_player_deathmatch", "info_player_combine", "info_player_rebel" },
 	-- Ordre de progression : grade inférieur vers grade supérieur.
 	Grades = {
-		{ id = "grade_4", name = "Grade 4", maxHealth = 450, maxEnergy = 600 },
-		{ id = "grade_3", name = "Grade 3", maxHealth = 600, maxEnergy = 800 },
-		{ id = "grade_2", name = "Grade 2", maxHealth = 750, maxEnergy = 1000 },
-		{ id = "grade_1", name = "Grade 1", maxHealth = 900, maxEnergy = 1200 },
-		{ id = "grade_special", name = "Grade spécial", maxHealth = 1100, maxEnergy = 1500 },
+		{ id = "grade_4", name = "Grade 4", maxHealth = 450, maxEnergy = 600, ordering = 1 },
+		{ id = "grade_3", name = "Grade 3", maxHealth = 600, maxEnergy = 800, ordering = 2 },
+		{ id = "grade_2", name = "Grade 2", maxHealth = 800, maxEnergy = 1100, ordering = 3 },
+		{ id = "grade_1", name = "Grade 1", maxHealth = 1050, maxEnergy = 1500, ordering = 4 },
+		{ id = "grade_special", name = "Grade spécial", maxHealth = 1400, maxEnergy = 2000, ordering = 5 },
 	},
 }
 
