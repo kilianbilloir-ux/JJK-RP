@@ -1,4 +1,4 @@
--- JJK RP : cycle de vie du spawn joueur (serveur uniquement).
+ -- JJK RP : cycle de vie du spawn joueur (serveur uniquement).
 -- Aucun personnage actif ne peut jouer avant son chargement/création.
 local C = JJKRP.Character
 
@@ -41,6 +41,10 @@ hook.Add("PlayerSpawn", "JJKRP.Spawn.CharacterGate", function(ply)
 	ply:SetModel(GetModel())
 	ply:StripWeapons()
 	ply:StripAmmo()
+	-- Set la santé après le spawn (le gamemode de base la réinitialise pendant le hook).
+	timer.Simple(0, function()
+		if IsValid(ply) and HasCharacter(ply) and JJKRP.Grade then JJKRP.Grade.Apply(ply, false) end
+	end)
 end)
 
 hook.Add("PlayerSetModel", "JJKRP.Spawn.Model", function(ply)

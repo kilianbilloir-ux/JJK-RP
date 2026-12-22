@@ -1,9 +1,6 @@
--- JJK RP : personnage (serveur)
+ -- JJK RP : personnage (serveur)
 -- Flux : connexion -> chargement en base -> si aucun perso, le client ouvre le formulaire
 --        -> message "char_create" -> validation -> insertion -> application au joueur.
---
--- Événement public : hook "JJKRP_CharacterLoaded" (ply, char), lancé quand le personnage
--- est appliqué au joueur. Les autres modules s'y branchent pour charger leurs données.
 
 local C = JJKRP.Character
 
@@ -15,25 +12,18 @@ local function Apply(ply, row)
 		id = tonumber(row.id),
 		name = row.name,
 		description = row.description or "",
+		grade = row.grade or "grade_4",
 	}
 	ply:SetNW2String("jjkrp_char_name", row.name)
 	ply:SetNW2String("jjkrp_char_desc", row.description or "")
-
-	-- Protégé : une erreur dans un autre module ne doit pas empêcher le joueur d'apparaître.
-	local ok, err = pcall(hook.Run, "JJKRP_CharacterLoaded", ply, ply.JJKRP_Char)
-	if not ok then
-		JJKRP.Log.Error("character", "erreur dans JJKRP_CharacterLoaded : " .. tostring(err))
-	end
-
-	-- La première apparition a lieu avant le chargement asynchrone du personnage.
-	-- Réapparaître après Apply fait passer le joueur par le contrôle de spawn serveur.
-	if ply:Alive() then ply:Spawn() end
+	ply:SetNW2String("jjkrp_char_grade", ply.JJKRP_Char.grade)
+	hook.Run("JJKRP_CharacterLoaded", ply, ply.JJKRP_Char)
 end
 
 -- Charge le perso du joueur ; demande la création s'il n'en a pas.
 function C.Load(ply)
 	local row = JJKRP.DB.QueryRow(
-		"SELECT id, name, description FROM jjkrp_characters WHERE steamid64 = ? LIMIT 1",
+		"SELECT id, name, description, grade FROM jjkrp_characters WHERE steamid64 = ? LIMIT 1",
 		ply:SteamID64()
 	)
 	if row then
@@ -77,7 +67,7 @@ JJKRP.Net.Register("char_create", {
 
 		local now = os.time()
 		local res = JJKRP.DB.Query(
-			"INSERT INTO jjkrp_characters (steamid64, name, description, created_at, updated_at) VALUES (?, ?, ?, ?, ?)",
+			"INSERT INTO jjkrp_characters (steamid64, name, description, grade, energy, energy_max, created_at, updated_at) VALUES (?, ?, ?, 'grade_4', 600, 600, ?, ?)",
 			ply:SteamID64(), name, desc, now, now
 		)
 		if not res then return Reply(ply, false, "Erreur serveur, réessaie.") end

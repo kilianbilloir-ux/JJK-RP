@@ -1,4 +1,4 @@
--- JJK RP : configuration centrale
+ -- JJK RP : configuration centrale
 -- Les valeurs par défaut sont ici ; les surcharges passent par JJKRP.Config.Set.
 
 JJKRP.Config = JJKRP.Config or {}
@@ -16,11 +16,14 @@ local defaults = {
 		"models/player/group01/female_03.mdl",
 	},
 	SpawnClasses = { "info_player_start", "info_player_deathmatch", "info_player_combine", "info_player_rebel" },
-
-	-- Énergie occulte
-	EnergyRegenPerSecond = 2,  -- points regagnés par seconde
-	EnergyRegenDelay     = 3,  -- secondes sans régénération après une dépense
-	EnergySaveInterval   = 60, -- sauvegarde automatique (secondes)
+	-- Ordre de progression : grade inférieur vers grade supérieur.
+	Grades = {
+		{ id = "grade_4", name = "Grade 4", maxHealth = 450, maxEnergy = 600 },
+		{ id = "grade_3", name = "Grade 3", maxHealth = 600, maxEnergy = 800 },
+		{ id = "grade_2", name = "Grade 2", maxHealth = 750, maxEnergy = 1000 },
+		{ id = "grade_1", name = "Grade 1", maxHealth = 900, maxEnergy = 1200 },
+		{ id = "grade_special", name = "Grade spécial", maxHealth = 1100, maxEnergy = 1500 },
+	},
 }
 
 local values = {}

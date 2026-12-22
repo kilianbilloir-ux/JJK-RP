@@ -1,4 +1,4 @@
--- JJK RP : migrations versionnées
+ -- JJK RP : migrations versionnées
 -- Règle : ne jamais modifier une migration déjà publiée ; en ajouter une nouvelle.
 
 JJKRP.DB.Migrations = {
@@ -25,10 +25,20 @@ JJKRP.DB.Migrations = {
 		]]))
 	end,
 
-	-- v3 : énergie occulte (réserve actuelle et maximum) par personnage
+	-- v3 : énergie et grade de départ ; vérification PRAGMA rend ALTER idempotent.
 	[3] = function()
-		assert(JJKRP.DB.Query("ALTER TABLE jjkrp_characters ADD COLUMN energy INTEGER NOT NULL DEFAULT 100"))
-		assert(JJKRP.DB.Query("ALTER TABLE jjkrp_characters ADD COLUMN energy_max INTEGER NOT NULL DEFAULT 100"))
+		local columns = JJKRP.DB.Query("PRAGMA table_info(jjkrp_characters)") or {}
+		local present = {}
+		for _, column in ipairs(columns) do present[column.name] = true end
+		if not present.grade then
+			assert(JJKRP.DB.Query("ALTER TABLE jjkrp_characters ADD COLUMN grade TEXT NOT NULL DEFAULT 'grade_4'"))
+		end
+		if not present.energy then
+			assert(JJKRP.DB.Query("ALTER TABLE jjkrp_characters ADD COLUMN energy INTEGER NOT NULL DEFAULT 600"))
+		end
+		if not present.energy_max then
+			assert(JJKRP.DB.Query("ALTER TABLE jjkrp_characters ADD COLUMN energy_max INTEGER NOT NULL DEFAULT 600"))
+		end
 	end,
 }
 
