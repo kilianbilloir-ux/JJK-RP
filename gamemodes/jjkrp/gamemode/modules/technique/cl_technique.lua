@@ -1,6 +1,6 @@
 -- JJK RP : techniques occultes (client)
 -- Utilisation : jjkrp_tech <id>   (ex. bind g "jjkrp_tech frappe")
--- Liste : jjkrp_tech_list
+-- Liste : jjkrp_tech_list (indique les techniques verrouillées par la classe)
 -- Les recharges reçues du serveur s'affichent en bas à droite (affichage seulement).
 
 local T = JJKRP.Technique
@@ -12,6 +12,7 @@ concommand.Add("jjkrp_tech", function(_, _, args)
 		chat.AddText(Color(255, 120, 120), "[JJK RP] Technique inconnue. Tape jjkrp_tech_list.")
 		return
 	end
+	-- Pas de vérification de classe ici : le serveur tranche et répond.
 	JJKRP.Net.Start("technique_use")
 	net.WriteString(id)
 	net.SendToServer()
@@ -22,9 +23,12 @@ end, function(cmd)
 end)
 
 concommand.Add("jjkrp_tech_list", function()
+	local ply = LocalPlayer()
 	for _, id in ipairs(T.Order) do
 		local t = T.List[id]
-		print(string.format("%-14s %-24s coût %d  recharge %ds", id, t.name, t.cost, t.cooldown))
+		local ok, reqName = T.IsUnlocked(ply, t)
+		local lock = ok and "" or ("  [verrouillé : " .. tostring(reqName) .. "]")
+		print(string.format("%-14s %-24s coût %d  recharge %ds%s", id, t.name, t.cost, t.cooldown, lock))
 	end
 end)
 

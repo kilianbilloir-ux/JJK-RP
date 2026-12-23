@@ -1,5 +1,5 @@
 -- JJK RP : techniques occultes (serveur)
--- Vérifie : joueur vivant, personnage chargé, technique existante, cooldown, énergie.
+-- Vérifie : joueur vivant, personnage chargé, technique existante, classe, cooldown, énergie.
 
 local T = JJKRP.Technique
 
@@ -27,6 +27,12 @@ function T.Use(ply, id)
 	if not ply.JJKRP_Energy then return false end
 	local tech = T.Get(id)
 	if not tech or not tech.OnUse then return false end
+
+	local unlocked, reqName = T.IsUnlocked(ply, tech)
+	if not unlocked then
+		Feedback(ply, false, tech.name .. " : nécessite " .. tostring(reqName) .. " ou plus")
+		return false
+	end
 
 	ply.JJKRP_TechCD = ply.JJKRP_TechCD or {}
 	local now = CurTime()

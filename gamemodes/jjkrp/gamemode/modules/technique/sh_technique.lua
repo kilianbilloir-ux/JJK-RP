@@ -1,11 +1,12 @@
 -- JJK RP : techniques occultes (partagé)
--- Registre des techniques. Le serveur décide de tout (coût, cooldown, effet).
+-- Registre des techniques. Le serveur décide de tout (coût, cooldown, effet, classe).
 -- Le client ne fait qu'envoyer une demande d'utilisation.
 --
 -- JJKRP.Technique.Register(id, {
 --     name = "Nom affiché",
 --     cost = 50,          -- énergie dépensée
 --     cooldown = 5,       -- secondes
+--     minGrade = "grade_2", -- optionnel : classe minimale (identifiant interne)
 --     OnUse = function(ply) return true end, -- serveur ; false = annulé, énergie rendue
 -- })
 
@@ -25,6 +26,30 @@ function T.Register(id, data)
 end
 
 function T.Get(id) return T.List[id] end
+
+-- Rang d'une classe : position dans la config (1 = la plus basse). nil si inconnue.
+function T.GradeRank(gradeId)
+	for i, g in ipairs(JJKRP.Grade.GetAll()) do
+		if g.id == gradeId then return i end
+	end
+	return nil
+end
+
+-- Classe actuelle du joueur (répliquée par sv_grade via NW2, lisible des deux côtés).
+function T.PlayerGrade(ply)
+	return IsValid(ply) and ply:GetNW2String("jjkrp_char_grade", "") or ""
+end
+
+-- true si le joueur a la classe requise. Seconde valeur : nom de la classe requise.
+function T.IsUnlocked(ply, tech)
+	if not tech.minGrade then return true end
+	local need = T.GradeRank(tech.minGrade)
+	local req = JJKRP.Grade.Get(tech.minGrade)
+	local reqName = req and req.name or tech.minGrade
+	if not need then return false, reqName end -- classe mal configurée : verrouillée par sécurité
+	local have = T.GradeRank(T.PlayerGrade(ply))
+	return have ~= nil and have >= need, reqName
+end
 
 -- Techniques de base ----------------------------------------------------------
 
@@ -77,6 +102,43 @@ T.Register("frappe", {
 		dmg:SetDamagePosition(tr.HitPos)
 		target:TakeDamageInfo(dmg)
 		ply:EmitSound("physics/body/body_medium_impact_hard" .. math.random(1, 6) .. ".wav")
+		return true
+	end or nil,
+})
+
+-- Onde occulte (Classe 2 minimum) : libère l'énergie autour de soi,
+-- blesse et repousse tout ce qui est proche.
+T.Register("onde", {
+	name = "Onde occulte",
+	cost = 150,
+	cooldown = 20,
+	minGrade = "grade_2",
+	radius = 220,
+	damage = 45,
+	push = 450,
+	OnUse = SERVER and function(ply, tech)
+		local origin = ply:WorldSpaceCenter()
+		local hit = false
+		for _, ent in ipairs(ents.FindInSphere(origin, tech.radius)) do
+			if ent ~= ply and IsValid(ent) and (ent:IsPlayer() or ent:IsNPC() or ent:IsNextBot()) and (not ent:IsPlayer() or ent:Alive()) then
+				local dir = (ent:WorldSpaceCenter() - origin):GetNormalized()
+				local dmg = DamageInfo()
+				dmg:SetAttacker(ply)
+				dmg:SetInflictor(ply)
+				dmg:SetDamage(tech.damage)
+				dmg:SetDamageType(DMG_BLAST)
+				dmg:SetDamageForce(dir * 12000)
+				dmg:SetDamagePosition(ent:WorldSpaceCenter())
+				ent:TakeDamageInfo(dmg)
+				if ent:IsPlayer() then ent:SetVelocity(dir * tech.push + Vector(0, 0, 200)) end
+				hit = true
+			end
+		end
+		if not hit then return false end -- personne autour : énergie rendue
+		local fx = EffectData()
+		fx:SetOrigin(origin)
+		util.Effect("ThumperDust", fx, true, true)
+		ply:EmitSound("ambient/explosions/explode_9.wav", 75, 130)
 		return true
 	end or nil,
 })
