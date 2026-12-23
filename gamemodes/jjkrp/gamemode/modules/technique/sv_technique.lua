@@ -4,11 +4,21 @@
 local T = JJKRP.Technique
 
 JJKRP.Net.Declare("technique_feedback")
+JJKRP.Net.Declare("technique_cooldown")
+JJKRP.Net.Declare("technique_reset")
 
 local function Feedback(ply, ok, msg)
 	JJKRP.Net.Start("technique_feedback")
 	net.WriteBool(ok)
 	net.WriteString(msg)
+	net.Send(ply)
+end
+
+-- Informe le client qu'une technique est en recharge (affichage uniquement).
+local function SendCooldown(ply, id, duration)
+	JJKRP.Net.Start("technique_cooldown")
+	net.WriteString(id)
+	net.WriteFloat(duration)
 	net.Send(ply)
 end
 
@@ -40,6 +50,7 @@ function T.Use(ply, id)
 	end
 
 	ply.JJKRP_TechCD[id] = now + tech.cooldown
+	if tech.cooldown > 0 then SendCooldown(ply, id, tech.cooldown) end
 	hook.Run("JJKRP_TechniqueUsed", ply, id)
 	return true
 end
@@ -61,4 +72,6 @@ hook.Add("PlayerDeath", "JJKRP.Technique.Reset", function(ply)
 		timer.Remove("JJKRP.Tech.Boost." .. ply:EntIndex())
 		ply.JJKRP_Boosted = nil
 	end
+	JJKRP.Net.Start("technique_reset")
+	net.Send(ply)
 end)
