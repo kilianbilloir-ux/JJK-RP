@@ -1,5 +1,6 @@
- -- JJK RP : cycle de vie du spawn joueur (serveur uniquement).
+-- JJK RP : cycle de vie du spawn joueur (serveur uniquement).
 -- Aucun personnage actif ne peut jouer avant son chargement/création.
+-- Les bots n'ont pas de personnage : ils apparaissent normalement, pour servir de cibles de test.
 local C = JJKRP.Character
 
 local DEFAULT_MODEL = "models/player/group01/male_02.mdl"
@@ -20,7 +21,7 @@ local function HasCharacter(ply)
 end
 
 local function LockAsSpectator(ply)
-	if not IsValid(ply) then return end
+	if not IsValid(ply) or ply:IsBot() then return end
 	ply:Freeze(true)
 	ply:SetMoveType(MOVETYPE_NONE)
 	ply:SetNotSolid(true)
@@ -30,6 +31,7 @@ end
 hook.Add("PlayerInitialSpawn", "JJKRP.Spawn.LockWithoutCharacter", LockAsSpectator)
 
 hook.Add("PlayerSpawn", "JJKRP.Spawn.CharacterGate", function(ply)
+	if ply:IsBot() then return end
 	if not HasCharacter(ply) then
 		LockAsSpectator(ply)
 		return
@@ -43,7 +45,14 @@ hook.Add("PlayerSpawn", "JJKRP.Spawn.CharacterGate", function(ply)
 	ply:StripAmmo()
 	-- Set la santé après le spawn (le gamemode de base la réinitialise pendant le hook).
 	timer.Simple(0, function()
-		if IsValid(ply) and HasCharacter(ply) and JJKRP.Grade then JJKRP.Grade.Apply(ply, false) end
+		if IsValid(ply) and ply:Alive() and HasCharacter(ply) and JJKRP.Grade then JJKRP.Grade.Apply(ply, true) end
+	end)
+end)
+
+-- Personnage chargé ou créé : on fait réapparaître le joueur pour le sortir du mode spectateur.
+hook.Add("JJKRP_CharacterLoaded", "JJKRP.Spawn.Release", function(ply)
+	timer.Simple(0, function()
+		if IsValid(ply) and HasCharacter(ply) then ply:Spawn() end
 	end)
 end)
 
