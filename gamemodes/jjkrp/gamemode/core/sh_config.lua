@@ -16,6 +16,10 @@ local defaults = {
 		"models/player/group01/female_03.mdl",
 	},
 	SpawnClasses = { "info_player_start", "info_player_deathmatch", "info_player_combine", "info_player_rebel" },
+	-- Énergie occulte
+	EnergyRegenPerSecond = 2,  -- points rendus par seconde
+	EnergyRegenDelay     = 3,  -- secondes sans dépense avant la régénération
+	EnergySaveInterval   = 60, -- secondes entre deux sauvegardes automatiques
 	-- Ordre de progression : classe inférieure vers classe supérieure.
 	-- Les semi-classes existent à partir de la Classe 2.
 	-- Les identifiants (id) restent « grade_* » pour ne pas casser les personnages enregistrés.
